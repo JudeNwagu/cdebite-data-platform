@@ -20,3 +20,46 @@
 ### Open questions
 - Reconcile 15,500 order_placed events against Postgres orders
 - Check sessions with order_placed but no app_opened
+
+## Supabase Postgres (schema: cde_capstone_project)
+| Table | Rows |
+|---|---|
+| users | 2,000 |
+| restaurants | 120 |
+| couriers | 150 |
+| orders | 15,500 |
+| order_items | 38,754 |
+| payments | 17,327 |
+
+- Tables live in schema cde_capstone_project (not public)
+- Reconciliation: orders (15,500) matches order_placed events in S3 (15,500)
+- Payments has 1,827 more rows than orders (suspected retries via attempt_number, to verify)
+
+### Postgres findings (round 1)
+- All primary keys unique; types are proper (uuid, timestamptz, numeric)
+- Emails, cities, statuses: no casing, spacing, or invalid-value problems found (snapshot)
+- orders has extra columns not in the brief: delivery_latitude, delivery_longitude
+- Payments: 13,673 orders with 1 attempt, 1,827 with 2; 0 orders without payment
+- Counts fit: succeeded 14,402 = orders 15,500 - cancelled 1,098 (to verify in Query F)
+- 2,000 orders in placed / preparing / picked_up status (check dates in Query C)
+- updated_at exists on orders, payments, users, restaurants; not on order_items, couriers
+
+
+### Postgres findings (round 2)
+- Status vs timestamps consistent; no out-of-order timestamps
+- total = subtotal + delivery_fee - discount for all orders; subtotal = sum(order_items.line_total) for all orders
+- 4,283 orders use a promo code; discount exists if promo exists
+- Every non-cancelled order has exactly 1 succeeded payment; cancelled orders have 0
+- Succeeded payment amount = order total_amount for all rows
+- 2,000 orders (placed 437, preparing 744, picked_up 819) never reached delivered/cancelled spread across the whole month
+- In-progress orders still have a succeeded payment
+- Time zones: DBeaver displays +01:00 (local); data is UTC; model everything in UTC
+- Decision needed: revenue recognized at payment or at delivery (proposal: delivered only)
+
+### Postgres findings (round 3)
+- Orders without a successful payment = exactly the 1,098 cancelled orders
+- All foreign keys valid (users, restaurants, couriers)
+- 437 orders have no courier; same count as orders in placed status (courier probably assigned at preparing; verify)
+- PROMO CODES: 5 codes each in 2 spellings (upper and lower case), 4,283 orders total.
+  Cleaning rule: upper(trim(promo_code)) in staging
+- Everything else in Postgres is clean (emails, cities, statuses, amounts)

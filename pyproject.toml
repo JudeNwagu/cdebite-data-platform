@@ -1,0 +1,8 @@
+[project]
+name = "cdebite-data-platform"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+    "pandas>=3.1.2",
+    "pyarrow>=26.0.1",
+]

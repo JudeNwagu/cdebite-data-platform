@@ -27,6 +27,7 @@ profiles.yml
 # Local data
 *.parquet
 data/
+*.xlsx
 
 # Editor / OS
 .vscode/

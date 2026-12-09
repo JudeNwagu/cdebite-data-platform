@@ -63,3 +63,11 @@
 - PROMO CODES: 5 codes each in 2 spellings (upper and lower case), 4,283 orders total.
   Cleaning rule: upper(trim(promo_code)) in staging
 - Everything else in Postgres is clean (emails, cities, statuses, amounts)
+
+### Promo rules: sheet vs actual orders
+- All 5 codes behave alike: discount about 0.9 to 7.00, average about 10.4% of subtotal
+- Sheet says 15% (WELCOME15, LUNCH10, WEEKEND5) or fixed 5 (SAVE20, VIP25): neither matches
+- 125 promo orders have subtotal below the sheet's minimum of 12
+- City-targeted codes (SAVE20, WEEKEND5: Lisbon; LUNCH10: Coimbra) are used in all 4 cities (by customer city)
+- Decision: promo cost = orders.discount_amount; the sheet is used for code list, dates, intended rules
+- Presentation insight: promo rules in the tracker are not enforced

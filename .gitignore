@@ -13,6 +13,16 @@ secrets/
 *.tfvars
 crash.log
 
+# Terraform local working files
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+*.tfvars
+*.tfvars.json
+
 # Python
 __pycache__/
 *.pyc

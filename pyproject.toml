@@ -3,6 +3,8 @@ name = "cdebite-data-platform"
 version = "0.1.0"
 requires-python = ">=3.13"
 dependencies = [
+    "boto3>=1.44.23",
     "pandas>=3.1.2",
+    "psycopg[binary]>=3.3.10",
     "pyarrow>=26.0.1",
 ]

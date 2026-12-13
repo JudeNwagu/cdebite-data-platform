@@ -23,3 +23,10 @@ RAW_DATA_BUCKET = os.getenv(
     "RAW_DATA_BUCKET",
     "cdebite-raw-data-340752803932-eu-central-1",
 )
+# Organiser-provided S3 source
+SOURCE_DATA_BUCKET = os.getenv(
+    "SOURCE_DATA_BUCKET",
+    "cde-capstone-project",
+)
+
+SOURCE_DATA_PREFIX = "cdebite/"

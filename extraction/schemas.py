@@ -131,3 +131,67 @@ POSTGRES_BUSINESS_KEYS = {
     "order_items": "order_item_id",
     "payments": "payment_id",
 }
+
+
+# Google Sheets source schemas
+
+REFUNDS_SCHEMA = pa.schema([
+    pa.field("ticket_id", pa.string()),
+    pa.field("order_id", pa.string()),
+    pa.field("reason", pa.string()),
+    pa.field("refund_amount", pa.float64()),
+    pa.field("status", pa.string()),
+    pa.field("created_at", pa.float64()),
+])
+
+
+COMMISSION_CONTRACTS_SCHEMA = pa.schema([
+    pa.field("contract_id", pa.string()),
+    pa.field("restaurant_id", pa.string()),
+    pa.field("restaurant_name", pa.string()),
+    pa.field("commission_pct", pa.float64()),
+    pa.field("onboarding_fee", pa.int64()),
+    pa.field("effective_from", pa.int64()),
+    pa.field("effective_to", pa.int64()),
+])
+
+
+MARKETING_SCHEMA = pa.schema([
+    pa.field("campaign_promo_id", pa.string()),
+    pa.field("campaign_name", pa.string()),
+    pa.field("promo_code", pa.string()),
+    pa.field("discount_type", pa.string()),
+    pa.field("discount_value", pa.int64()),
+    pa.field("min_order_subtotal", pa.int64()),
+    pa.field("start_date", pa.int64()),
+    pa.field("end_date", pa.int64()),
+    pa.field("target_city", pa.string()),
+])
+
+
+COURIER_SHIFTS_SCHEMA = pa.schema([
+    pa.field("shift_id", pa.string()),
+    pa.field("courier_id", pa.string()),
+    pa.field("city", pa.string()),
+    pa.field("vehicle_type", pa.string()),
+    pa.field("shift_start_ts", pa.float64()),
+    pa.field("shift_end_ts", pa.float64()),
+    pa.field("base_hourly_rate", pa.int64()),
+    pa.field("peak_bonus_per_order", pa.float64()),
+])
+
+
+GOOGLE_SHEETS_SCHEMAS = {
+    "refunds": REFUNDS_SCHEMA,
+    "commission_contracts": COMMISSION_CONTRACTS_SCHEMA,
+    "marketing": MARKETING_SCHEMA,
+    "courier_shifts": COURIER_SHIFTS_SCHEMA,
+}
+
+
+GOOGLE_SHEETS_BUSINESS_KEYS = {
+    "refunds": "ticket_id",
+    "commission_contracts": "contract_id",
+    "marketing": "campaign_promo_id",
+    "courier_shifts": "shift_id",
+}

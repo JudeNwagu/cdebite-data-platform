@@ -30,3 +30,32 @@ SOURCE_DATA_BUCKET = os.getenv(
 )
 
 SOURCE_DATA_PREFIX = "cdebite/"
+
+
+# Google Sheets source configuration
+GOOGLE_SHEETS_SCOPE = (
+    "https://www.googleapis.com/auth/spreadsheets.readonly"
+)
+
+GOOGLE_SHEETS_CONFIG = {
+    "refunds": {
+        "id_env": "REFUNDS_SPREADSHEET_ID",
+        "title": "Copy of support_refunds_disputes",
+        "tab": "Sheet1",
+    },
+    "commission_contracts": {
+        "id_env": "COMMISSION_SPREADSHEET_ID",
+        "title": "Copy of restuarant_commission_contracts",
+        "tab": "Sheet1",
+    },
+    "marketing": {
+        "id_env": "MARKETING_SPREADSHEET_ID",
+        "title": "Copy of marketing_campaigns_promos",
+        "tab": "Sheet1",
+    },
+    "courier_shifts": {
+        "id_env": "COURIER_SHIFTS_SPREADSHEET_ID",
+        "title": "Copy of courier_shifts_incentives",
+        "tab": "Sheet1",
+    },
+}

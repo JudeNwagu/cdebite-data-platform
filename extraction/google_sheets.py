@@ -40,10 +40,13 @@ def extract_google_sheet(entity: str) -> dict:
 
     config = GOOGLE_SHEETS_CONFIG[entity]
 
-    spreadsheet_id = os.environ[config["id_env"]].strip()
+    spreadsheet_id = os.getenv(config["id_env"], "").strip()
 
-    if not spreadsheet_id:
-        raise ValueError(f"Missing spreadsheet ID for {entity}")
+    if not spreadsheet_id or spreadsheet_id.startswith("PASTE_"):
+        raise ValueError(
+            f"Missing or invalid spreadsheet ID for {entity}. "
+            f"Configure {config['id_env']}."
+        )
 
     service = get_sheets_service()
 

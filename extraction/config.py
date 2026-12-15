@@ -1,9 +1,22 @@
 """Central configuration for CDEBite data ingestion."""
 
 import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+
+# Load persistent local configuration
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+load_dotenv(
+    dotenv_path=PROJECT_ROOT / ".env",
+    override=False,
+)
 
 
 # AWS configuration
+
 AWS_REGION = os.getenv("AWS_REGION", "eu-central-1")
 
 # PostgreSQL source configuration

@@ -3,8 +3,11 @@
 .env.*
 !.env.example
 secrets/
+.cdebite-secrets/
 *service_account*.json
+*service-account*.json
 *credentials*.json
+my-project-judoski*.json
 
 # Terraform
 .terraform/

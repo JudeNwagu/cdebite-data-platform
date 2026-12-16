@@ -26,6 +26,8 @@ crash.*.log
 *.tfvars
 *.tfvars.json
 
+
+
 # Python
 __pycache__/
 *.pyc
@@ -45,3 +47,8 @@ data/
 # Editor / OS
 .vscode/
 .DS_Store
+
+# Snowflake authentication keys
+*.p8
+*.pem
+*.key

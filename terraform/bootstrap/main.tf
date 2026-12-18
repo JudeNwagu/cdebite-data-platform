@@ -1,4 +1,5 @@
-# Retrieve the AWS account ID of the authenticated user
+
+// Retrieve the AWS account ID of the authenticated user
 data "aws_caller_identity" "current" {}
 
 # Generate a unique project bucket name
@@ -12,8 +13,12 @@ resource "aws_s3_bucket" "terraform_state" {
   force_destroy = false
 
   tags = {
-    Name    = local.terraform_state_bucket_name
-    Purpose = "Terraform remote state storage"
+    Name      = "Jude-CDEBite-Terraform-State"
+    Purpose   = "Terraform remote state storage"
+    Owner     = "Jude Nwagu"
+    Project   = "CDEBite"
+    Group     = "Group 25"
+    ManagedBy = "Terraform"
   }
 
   lifecycle {

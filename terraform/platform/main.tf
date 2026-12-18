@@ -1,3 +1,4 @@
+
 # Identify the authenticated AWS account
 data "aws_caller_identity" "current" {}
 
@@ -12,9 +13,13 @@ resource "aws_s3_bucket" "raw_data" {
   force_destroy = false
 
   tags = {
-    Name    = local.raw_bucket_name
-    Purpose = "CDEBite raw data lake"
-    Layer   = "Raw"
+    Name      = "Jude-CDEBite-Raw-Data"
+    Purpose   = "CDEBite raw data lake"
+    Layer     = "Raw"
+    Owner     = "Jude Nwagu"
+    Project   = "CDEBite"
+    Group     = "Group 25"
+    ManagedBy = "Terraform"
   }
 
   lifecycle {
@@ -44,7 +49,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "raw_data" {
   }
 }
 
-# Block public access
+# Block all public access
 resource "aws_s3_bucket_public_access_block" "raw_data" {
   bucket = aws_s3_bucket.raw_data.id
 

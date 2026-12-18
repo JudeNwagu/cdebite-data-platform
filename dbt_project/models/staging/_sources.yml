@@ -1,0 +1,107 @@
+version: 2
+
+sources:
+  - name: raw
+    description: >
+      Raw CDEBite source data loaded from Amazon S3 Parquet
+      files into Snowflake by the Python ingestion pipeline.
+
+    database: CDEBITE_DB
+    schema: RAW
+
+    tables:
+      - name: users
+        identifier: USERS
+        description: Customer account records from PostgreSQL.
+        columns:
+          - name: user_id
+            description: Customer business identifier.
+            data_tests:
+              - not_null
+
+      - name: restaurants
+        identifier: RESTAURANTS
+        description: Restaurant master records from PostgreSQL.
+        columns:
+          - name: restaurant_id
+            description: Restaurant business identifier.
+            data_tests:
+              - not_null
+
+      - name: couriers
+        identifier: COURIERS
+        description: Courier master records from PostgreSQL.
+        columns:
+          - name: courier_id
+            description: Courier business identifier.
+            data_tests:
+              - not_null
+
+      - name: orders
+        identifier: ORDERS
+        description: Customer orders and order lifecycle records.
+        columns:
+          - name: order_id
+            description: Order business identifier.
+            data_tests:
+              - not_null
+
+      - name: order_items
+        identifier: ORDER_ITEMS
+        description: Individual line items belonging to orders.
+        columns:
+          - name: order_item_id
+            description: Order line item business identifier.
+            data_tests:
+              - not_null
+
+      - name: payments
+        identifier: PAYMENTS
+        description: Payment attempts associated with customer orders.
+        columns:
+          - name: payment_id
+            description: Payment attempt business identifier.
+            data_tests:
+              - not_null
+
+      - name: app_events
+        identifier: APP_EVENTS
+        description: Application interaction events from Amazon S3.
+        columns:
+          - name: event_id
+            description: Application event identifier.
+
+      - name: driver_gps_pings
+        identifier: DRIVER_GPS_PINGS
+        description: Courier location and telemetry records from Amazon S3.
+        columns:
+          - name: ping_id
+            description: GPS ping identifier that may repeat in raw data.
+
+      - name: refunds
+        identifier: REFUNDS
+        description: Support refund and dispute records from Google Sheets.
+        columns:
+          - name: ticket_id
+            description: Support ticket business identifier.
+
+      - name: commission_contracts
+        identifier: COMMISSION_CONTRACTS
+        description: Restaurant commission contracts with effective dates.
+        columns:
+          - name: contract_id
+            description: Commission contract business identifier.
+
+      - name: marketing
+        identifier: MARKETING
+        description: Marketing campaigns and promotional offers.
+        columns:
+          - name: campaign_promo_id
+            description: Campaign promotion business identifier.
+
+      - name: courier_shifts
+        identifier: COURIER_SHIFTS
+        description: Courier work shifts and incentive rate records.
+        columns:
+          - name: shift_id
+            description: Courier shift business identifier.

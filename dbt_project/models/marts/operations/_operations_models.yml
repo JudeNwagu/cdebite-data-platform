@@ -1,0 +1,23 @@
+version: 2
+
+models:
+  - name: mart_operations_daily_city
+    description: >
+      Daily order lifecycle and delivery performance
+      grouped by current restaurant city.
+    columns:
+      - name: order_date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
+
+      - name: restaurant_city
+        data_tests:
+          - not_null
+
+      - name: total_orders
+        data_tests:
+          - not_null

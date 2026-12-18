@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: mart_finance_daily
+    description: >
+      Order-date financial measures and shift-start-date
+      estimated courier costs. Not a cash-flow statement
+      or actual profit calculation.
+    columns:
+      - name: activity_date
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
+
+      - name: estimated_gross_platform_revenue
+        data_tests:
+          - not_null
+
+      - name: estimated_base_courier_cost
+        data_tests:
+          - not_null
+
+      - name: estimated_revenue_less_base_courier_cost
+        data_tests:
+          - not_null

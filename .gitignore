@@ -52,3 +52,6 @@ data/
 *.p8
 *.pem
 *.key
+
+# dbt local user metadata
+dbt_project/.user.yml

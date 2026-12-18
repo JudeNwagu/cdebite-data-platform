@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: mart_marketing_campaign_performance
+    description: >
+      Observed campaign-associated order performance.
+      Eligibility indicators use provisional date,
+      minimum subtotal and restaurant city rules.
+      Not causal attribution or marketing ROI.
+    columns:
+      - name: campaign_promo_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_campaigns')
+                field: campaign_promo_id
+
+      - name: promo_code
+        data_tests:
+          - not_null
+
+      - name: promoted_orders
+        data_tests:
+          - not_null

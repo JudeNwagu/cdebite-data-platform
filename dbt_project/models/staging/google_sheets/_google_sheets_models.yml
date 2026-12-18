@@ -1,0 +1,77 @@
+version: 2
+
+models:
+  - name: stg_refunds
+    description: Latest refund snapshot with normalized order identifiers.
+    columns:
+      - name: ticket_id
+        data_tests:
+          - unique
+          - not_null
+
+      - name: order_id
+        data_tests:
+          - not_null
+
+      - name: created_at
+        data_tests:
+          - not_null
+
+  - name: stg_commission_contracts
+    description: Latest commission contracts with decimal rates and effective dates.
+    columns:
+      - name: contract_id
+        data_tests:
+          - unique
+          - not_null
+
+      - name: commission_rate
+        data_tests:
+          - not_null
+
+      - name: effective_from
+        data_tests:
+          - not_null
+
+      - name: effective_to
+        data_tests:
+          - not_null
+
+  - name: stg_marketing
+    description: Latest campaign snapshot with standardized promotional codes.
+    columns:
+      - name: campaign_promo_id
+        data_tests:
+          - unique
+          - not_null
+
+      - name: promo_code
+        data_tests:
+          - not_null
+
+      - name: discount_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['percentage', 'fixed_amount']
+
+  - name: stg_courier_shifts
+    description: Latest courier shifts with converted timestamps and duration.
+    columns:
+      - name: shift_id
+        data_tests:
+          - unique
+          - not_null
+
+      - name: shift_start_ts
+        data_tests:
+          - not_null
+
+      - name: shift_end_ts
+        data_tests:
+          - not_null
+
+      - name: shift_duration_hours
+        data_tests:
+          - not_null

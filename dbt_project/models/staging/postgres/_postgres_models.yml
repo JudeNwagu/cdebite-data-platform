@@ -1,0 +1,56 @@
+version: 2
+
+models:
+  - name: stg_users
+    description: Latest standardized customer account records.
+    columns:
+      - name: user_id
+        description: Unique customer business identifier.
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_restaurants
+    description: Latest standardized restaurant master records.
+    columns:
+      - name: restaurant_id
+        description: Unique restaurant business identifier.
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_couriers
+    description: Latest observed courier master records.
+    columns:
+      - name: courier_id
+        description: Unique courier business identifier.
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_orders
+    description: Latest order records with standardized statuses and promo codes.
+    columns:
+      - name: order_id
+        description: Unique order business identifier.
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_order_items
+    description: Latest observed order line item records.
+    columns:
+      - name: order_item_id
+        description: Unique order line item business identifier.
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_payments
+    description: Latest payment attempt records with standardized statuses.
+    columns:
+      - name: payment_id
+        description: Unique payment attempt business identifier.
+        data_tests:
+          - unique
+          - not_null

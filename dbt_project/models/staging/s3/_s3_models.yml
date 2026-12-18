@@ -1,0 +1,34 @@
+version: 2
+
+models:
+  - name: stg_app_events
+    description: Standardized application events with parsed JSON properties.
+    columns:
+      - name: event_id
+        data_tests:
+          - unique
+          - not_null
+
+      - name: event_timestamp
+        data_tests:
+          - not_null
+
+      - name: event_properties
+        data_tests:
+          - not_null
+
+  - name: stg_driver_gps_pings
+    description: GPS telemetry retaining the latest received record per ping.
+    columns:
+      - name: ping_id
+        data_tests:
+          - unique
+          - not_null
+
+      - name: ping_timestamp
+        data_tests:
+          - not_null
+
+      - name: received_at
+        data_tests:
+          - not_null

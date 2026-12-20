@@ -1,0 +1,48 @@
+services:
+  airflow-scheduler:
+    env_file:
+      - .env
+      - .env.runtime
+    environment:
+      AWS_SHARED_CREDENTIALS_FILE: /run/secrets/aws_credentials
+      AWS_CONFIG_FILE: /run/secrets/aws_config
+      AWS_DEFAULT_REGION: eu-central-1
+      GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/google_sheets.json
+      SNOWFLAKE_ACCOUNT: EZYNCGR-LS89610
+      SNOWFLAKE_INGEST_PRIVATE_KEY_PATH: /run/secrets/snowflake_ingest.p8
+      SNOWFLAKE_TRANSFORM_PRIVATE_KEY_PATH: /run/secrets/snowflake_transform.p8
+    volumes:
+      - type: bind
+        source: "${USERPROFILE}/.aws/credentials"
+        target: /run/secrets/aws_credentials
+        read_only: true
+        bind:
+          create_host_path: false
+
+      - type: bind
+        source: "${USERPROFILE}/.aws/config"
+        target: /run/secrets/aws_config
+        read_only: true
+        bind:
+          create_host_path: false
+
+      - type: bind
+        source: "${USERPROFILE}/.cdebite-secrets/google-sheets-service-account.json"
+        target: /run/secrets/google_sheets.json
+        read_only: true
+        bind:
+          create_host_path: false
+
+      - type: bind
+        source: "${USERPROFILE}/.cdebite-secrets/snowflake_ingest_private_key.p8"
+        target: /run/secrets/snowflake_ingest.p8
+        read_only: true
+        bind:
+          create_host_path: false
+
+      - type: bind
+        source: "${USERPROFILE}/.cdebite-secrets/snowflake_transform_private_key.p8"
+        target: /run/secrets/snowflake_transform.p8
+        read_only: true
+        bind:
+          create_host_path: false

@@ -1,0 +1,39 @@
+# Exclude everything by default
+**
+
+# Include only required application files
+!Dockerfile
+!.dockerignore
+!pyproject.toml
+!uv.lock
+
+!extraction/
+!extraction/**
+
+!dags/
+!dags/**
+
+!dbt_project/
+!dbt_project/**
+
+!tests/
+!tests/**
+
+# Exclude generated files and local credentials
+**/__pycache__/
+**/*.pyc
+**/.pytest_cache/
+**/.venv/
+**/.env
+**/.env.*
+**/secrets/
+**/*.json
+**/*.p8
+**/*.pem
+**/*.key
+**/profiles.yml
+**/.user.yml
+**/target/
+**/logs/
+**/dbt_packages/
+**/*.parquet

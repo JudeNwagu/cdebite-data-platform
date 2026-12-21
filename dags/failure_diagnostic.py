@@ -8,7 +8,6 @@ from airflow.providers.standard.operators.bash import BashOperator
 from airflow.sdk import DAG
 from cdebite_notifications import build_failure_notifier
 
-
 with DAG(
     dag_id="cdebite_failure_diagnostic",
     description="Controlled retry and failure notification test",

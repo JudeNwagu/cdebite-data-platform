@@ -3,30 +3,29 @@
 import argparse
 import hashlib
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pyarrow as pa
 import pyarrow.parquet as pq
-
 from botocore.exceptions import ClientError
 
 from extraction.config import (
     RAW_DATA_BUCKET,
     SOURCE_DATA_BUCKET,
 )
-from extraction.schemas import INGESTION_METADATA_FIELDS
 from extraction.parquet_utils import table_to_parquet_bytes
 from extraction.s3_source import (
     S3_SOURCE_ENTITIES,
-    list_source_objects,
     download_source_object,
+    list_source_objects,
     parse_source_key,
 )
 from extraction.s3_utils import (
-    upload_parquet_bytes,
     download_object_bytes,
     get_object_metadata,
+    upload_parquet_bytes,
 )
+from extraction.schemas import INGESTION_METADATA_FIELDS
 
 logger = logging.getLogger(__name__)
 
@@ -171,11 +170,13 @@ def ingest_source_object(
 
     source_table = read_source_parquet(source_data)
 
-    if expected_schema is not None:
-        if not source_table.schema.equals(expected_schema):
-            raise RuntimeError(
-                f"Unexpected source schema: {source_key}"
-            )
+    if (
+        expected_schema is not None
+        and not source_table.schema.equals(expected_schema)
+    ):
+        raise RuntimeError(
+            f"Unexpected source schema: {source_key}"
+        )
 
     source_uri = (
         f"s3://{SOURCE_DATA_BUCKET}/{source_key}"
@@ -205,7 +206,7 @@ def ingest_source_object(
 
     else:
 
-        ingested_at = datetime.now(timezone.utc)
+        ingested_at = datetime.now(UTC)
 
         raw_table = append_ingestion_metadata(
             table=source_table,

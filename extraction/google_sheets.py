@@ -6,8 +6,8 @@ from google.oauth2 import service_account
 from googleapiclient.discovery import build
 
 from extraction.config import (
-    GOOGLE_SHEETS_SCOPE,
     GOOGLE_SHEETS_CONFIG,
+    GOOGLE_SHEETS_SCOPE,
 )
 from extraction.schemas import GOOGLE_SHEETS_SCHEMAS
 
@@ -102,7 +102,7 @@ def extract_google_sheet(entity: str) -> dict:
         if all(value is None or value == "" for value in padded):
             continue
 
-        record = dict(zip(headers, padded))
+        record = dict(zip(headers, padded, strict=True))
         records.append(record)
 
     if not records:

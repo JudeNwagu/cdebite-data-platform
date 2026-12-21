@@ -8,7 +8,6 @@ from airflow.providers.standard.operators.bash import BashOperator
 from airflow.sdk import DAG
 from cdebite_notifications import build_failure_notifier
 
-
 PROJECT_DIR = "/opt/cdebite"
 PYTHON = f"{PROJECT_DIR}/.venv/bin/python"
 DBT = f"{PROJECT_DIR}/.venv/bin/dbt"

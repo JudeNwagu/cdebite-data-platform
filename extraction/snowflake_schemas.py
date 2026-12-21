@@ -10,7 +10,6 @@ from extraction.schemas import (
     POSTGRES_SCHEMAS,
 )
 
-
 APP_EVENTS_SCHEMA = pa.schema([
     pa.field("event_id", pa.large_string()),
     pa.field("session_id", pa.large_string()),
@@ -91,9 +90,12 @@ def arrow_to_snowflake(data_type: pa.DataType) -> str:
             f"{data_type.scale})"
         )
 
-    if pa.types.is_timestamp(data_type):
-        if data_type.tz == "UTC" and data_type.unit == "us":
-            return "TIMESTAMP_LTZ(6)"
+    if (
+        pa.types.is_timestamp(data_type)
+        and data_type.tz == "UTC"
+        and data_type.unit == "us"
+    ):
+        return "TIMESTAMP_LTZ(6)"
 
     raise TypeError(
         f"Unsupported Arrow data type: {data_type}"

@@ -5,7 +5,6 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-
 # Load persistent local configuration
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 

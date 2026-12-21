@@ -4,11 +4,9 @@ import json
 import re
 
 import boto3
-
 from botocore.exceptions import ClientError
 
 from extraction.config import AWS_REGION, RAW_DATA_BUCKET
-
 
 CHECKPOINT_PREFIX = "_control/checkpoints"
 

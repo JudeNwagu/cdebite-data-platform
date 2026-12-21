@@ -2,7 +2,7 @@
 
 import argparse
 import hashlib
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pyarrow.compute as pc
 
@@ -13,7 +13,6 @@ from extraction.checkpoints import (
 from extraction.parquet_utils import read_parquet_bytes
 from extraction.s3_utils import download_object_bytes
 from extraction.schemas import POSTGRES_BUSINESS_KEYS
-
 
 WATERMARK_ENTITIES = {
     "restaurants",
@@ -105,7 +104,7 @@ def build_initial_checkpoint(entity: str) -> dict:
         "last_batch_id": "initial-load-001",
         "last_batch_row_count": table.num_rows,
         "checkpoint_updated_at": datetime.now(
-            timezone.utc
+            UTC
         ).isoformat(),
     }
 

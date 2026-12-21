@@ -2,15 +2,13 @@
 
 import hashlib
 import unittest
-
 from contextlib import ExitStack
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from unittest.mock import patch
 
 from extraction import ingest_postgres_incremental as ingestion
 from extraction import postgres_recovery as recovery
 from extraction import postgres_state as state
-
 from extraction.parquet_utils import (
     build_postgres_arrow_table,
     table_to_parquet_bytes,
@@ -25,7 +23,7 @@ class TestIncrementalRecovery(unittest.TestCase):
 
         self.timestamp = datetime(
             2026, 12, 13,
-            tzinfo=timezone.utc,
+            tzinfo=UTC,
         )
 
         self.first_record = {

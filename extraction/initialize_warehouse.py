@@ -10,7 +10,6 @@ from extraction.snowflake_schemas import (
     get_raw_schema,
 )
 
-
 MANIFEST_SQL = """
 CREATE TABLE IF NOT EXISTS
 CDEBITE_DB.CONTROL.FILE_LOAD_MANIFEST (
@@ -89,29 +88,27 @@ def validate_raw_table(cursor, entity: str) -> None:
 def initialize_warehouse() -> None:
     """Create and validate warehouse loading tables."""
 
-    with get_snowflake_connection("ingest") as conn:
+    with get_snowflake_connection("ingest") as conn, conn.cursor() as cursor:
 
-        with conn.cursor() as cursor:
+        for entity in sorted(SOURCE_SCHEMAS):
 
-            for entity in sorted(SOURCE_SCHEMAS):
+            cursor.execute(
+                build_create_table_sql(entity)
+            )
 
-                cursor.execute(
-                    build_create_table_sql(entity)
-                )
+            validate_raw_table(cursor, entity)
 
-                validate_raw_table(cursor, entity)
+        cursor.execute(MANIFEST_SQL)
 
-            cursor.execute(MANIFEST_SQL)
-
-            cursor.execute("""
+        cursor.execute("""
                 SELECT COUNT(*)
                 FROM CDEBITE_DB.CONTROL.FILE_LOAD_MANIFEST
             """)
 
-            manifest_count = cursor.fetchone()[0]
+        manifest_count = cursor.fetchone()[0]
 
-            print("\nRAW TABLES VERIFIED:", len(SOURCE_SCHEMAS))
-            print("MANIFEST RECORDS:", manifest_count)
+        print("\nRAW TABLES VERIFIED:", len(SOURCE_SCHEMAS))
+        print("MANIFEST RECORDS:", manifest_count)
 
     print("\nWAREHOUSE INITIALIZATION COMPLETE")
 

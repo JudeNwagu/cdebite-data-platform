@@ -1,7 +1,6 @@
 """Reusable PostgreSQL connection and extraction utilities."""
 
 import psycopg
-
 from psycopg import sql
 from psycopg.rows import dict_row
 
@@ -11,7 +10,6 @@ from extraction.config import (
     POSTGRES_PORT,
     POSTGRES_SCHEMA,
 )
-
 
 # Approved PostgreSQL source tables
 ALLOWED_TABLES = {

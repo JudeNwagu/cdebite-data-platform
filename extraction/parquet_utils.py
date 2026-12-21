@@ -1,6 +1,6 @@
 """Reusable raw-data Parquet conversion utilities."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import UUID
 
 import pyarrow as pa
@@ -62,7 +62,7 @@ def build_postgres_arrow_table(
             prepared_record[field.name] = value
 
         prepared_record.update({
-            "_ingested_at": ingested_at.astimezone(timezone.utc),
+            "_ingested_at": ingested_at.astimezone(UTC),
             "_source_system": "postgres",
             "_source_entity": table_name,
             "_batch_id": batch_id,

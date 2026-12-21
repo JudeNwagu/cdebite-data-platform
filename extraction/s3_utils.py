@@ -4,7 +4,6 @@ import base64
 import hashlib
 
 import boto3
-
 from botocore.exceptions import ClientError
 
 from extraction.config import AWS_REGION, RAW_DATA_BUCKET

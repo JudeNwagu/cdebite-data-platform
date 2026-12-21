@@ -1,6 +1,6 @@
 """Read-only incremental PostgreSQL extraction utilities."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from psycopg import sql
 from psycopg.rows import dict_row
@@ -48,7 +48,7 @@ def extract_incremental_records(
             "Overlap hours must not be negative."
         )
 
-    watermark = watermark.astimezone(timezone.utc)
+    watermark = watermark.astimezone(UTC)
 
     lower_bound = watermark - timedelta(
         hours=overlap_hours
@@ -84,7 +84,7 @@ def extract_incremental_records(
 
             upper_bound = cursor.fetchone()[
                 "upper_bound"
-            ].astimezone(timezone.utc)
+            ].astimezone(UTC)
 
             if upper_bound < watermark:
                 raise RuntimeError(
@@ -149,7 +149,7 @@ def extract_snapshot_records(entity: str) -> dict:
 
             observed_at = cursor.fetchone()[
                 "observed_at"
-            ].astimezone(timezone.utc)
+            ].astimezone(UTC)
 
             cursor.execute(query)
 

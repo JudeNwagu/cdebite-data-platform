@@ -8,10 +8,9 @@ import boto3
 from extraction.config import AWS_REGION, RAW_DATA_BUCKET
 from extraction.load_snowflake import load_parquet_file
 from extraction.schemas import (
-    POSTGRES_SCHEMAS,
     GOOGLE_SHEETS_SCHEMAS,
+    POSTGRES_SCHEMAS,
 )
-
 
 logger = logging.getLogger(__name__)
 

@@ -1,6 +1,6 @@
 """Record-level change detection for PostgreSQL ingestion."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pyarrow as pa
 
@@ -23,7 +23,7 @@ def normalize_records(
         records=records,
         table_name=entity,
         batch_id="comparison-only",
-        ingested_at=datetime.now(timezone.utc),
+        ingested_at=datetime.now(UTC),
     )
 
     return table.select(

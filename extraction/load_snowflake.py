@@ -1,13 +1,15 @@
 """Load raw S3 Parquet files into Snowflake."""
 
 import hashlib
-import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import pyarrow as pa
 import pyarrow.parquet as pq
 
+from extraction.initialize_warehouse import (
+    validate_raw_table,
+)
 from extraction.s3_utils import download_object_bytes
 from extraction.snowflake_connection import (
     get_snowflake_connection,
@@ -16,10 +18,6 @@ from extraction.snowflake_schemas import (
     get_raw_schema,
     safe_identifier,
 )
-from extraction.initialize_warehouse import (
-    validate_raw_table,
-)
-
 
 STAGE = "CDEBITE_DB.RAW.CDEBITE_RAW_STAGE"
 
@@ -84,14 +82,12 @@ def load_parquet_file(entity: str, object_key: str) -> dict:
 
     stage_path = f"{entity}/{filename}"
 
-    with get_snowflake_connection("ingest") as conn:
+    with get_snowflake_connection("ingest") as conn, conn.cursor() as cursor:
 
-        with conn.cursor() as cursor:
+        validate_raw_table(cursor, entity)
 
-            validate_raw_table(cursor, entity)
-
-            cursor.execute(
-                f"""
+        cursor.execute(
+            f"""
                 SELECT
                     SOURCE_SHA256,
                     EXPECTED_ROWS,
@@ -100,93 +96,93 @@ def load_parquet_file(entity: str, object_key: str) -> dict:
                 FROM {MANIFEST}
                 WHERE SOURCE_OBJECT_KEY = %s
                 """,
-                (object_key,),
-            )
+            (object_key,),
+        )
 
-            existing = cursor.fetchall()
+        existing = cursor.fetchall()
 
-            if existing:
+        if existing:
 
-                if len(existing) != 1:
-                    raise RuntimeError(
-                        "Duplicate manifest entries detected."
-                    )
-
-                if existing[0] != (
-                    checksum,
-                    expected_rows,
-                    expected_rows,
-                    table_name,
-                ):
-                    raise RuntimeError(
-                        "Existing manifest record mismatch."
-                    )
-
-                print(f"SKIPPED: {object_key}")
-
-                return {
-                    "entity": entity,
-                    "status": "SKIPPED",
-                    "rows_loaded": 0,
-                    "expected_rows": expected_rows,
-                }
-
-            # Upload the existing Parquet bytes unchanged.
-            with TemporaryDirectory() as temp_dir:
-
-                local_path = Path(temp_dir) / filename
-
-                local_path.write_bytes(parquet_data)
-
-                local_uri = (
-                    f"file://{local_path.as_posix()}"
+            if len(existing) != 1:
+                raise RuntimeError(
+                    "Duplicate manifest entries detected."
                 )
 
-                escaped_uri = local_uri.replace("'", "''")
+            if existing[0] != (
+                checksum,
+                expected_rows,
+                expected_rows,
+                table_name,
+            ):
+                raise RuntimeError(
+                    "Existing manifest record mismatch."
+                )
 
-                cursor.execute(
-                    f"""
+            print(f"SKIPPED: {object_key}")
+
+            return {
+                "entity": entity,
+                "status": "SKIPPED",
+                "rows_loaded": 0,
+                "expected_rows": expected_rows,
+            }
+
+        # Upload the existing Parquet bytes unchanged.
+        with TemporaryDirectory() as temp_dir:
+
+            local_path = Path(temp_dir) / filename
+
+            local_path.write_bytes(parquet_data)
+
+            local_uri = (
+                f"file://{local_path.as_posix()}"
+            )
+
+            escaped_uri = local_uri.replace("'", "''")
+
+            cursor.execute(
+                f"""
                     PUT '{escaped_uri}'
                     @{STAGE}/{entity}/
                     AUTO_COMPRESS = FALSE
                     OVERWRITE = FALSE
                     """
+            )
+
+            upload_columns = [
+                column[0].lower()
+                for column in cursor.description
+            ]
+
+            upload_results = [
+                dict(zip(upload_columns, row, strict=True))
+                for row in cursor.fetchall()
+            ]
+
+            if len(upload_results) != 1:
+                raise RuntimeError(
+                    "Unexpected PUT result count."
                 )
 
-                upload_columns = [
-                    column[0].lower()
-                    for column in cursor.description
-                ]
+            upload_status = upload_results[0]["status"]
 
-                upload_results = [
-                    dict(zip(upload_columns, row))
-                    for row in cursor.fetchall()
-                ]
+            if upload_status not in {
+                "UPLOADED",
+                "SKIPPED",
+            }:
+                raise RuntimeError(
+                    f"PUT failed: {upload_status}"
+                )
 
-                if len(upload_results) != 1:
-                    raise RuntimeError(
-                        "Unexpected PUT result count."
-                    )
+            print("STAGE UPLOAD:", upload_status)
 
-                upload_status = upload_results[0]["status"]
+        # Keep COPY and manifest insertion atomic.
+        cursor.execute("BEGIN")
 
-                if upload_status not in {
-                    "UPLOADED",
-                    "SKIPPED",
-                }:
-                    raise RuntimeError(
-                        f"PUT failed: {upload_status}"
-                    )
+        try:
 
-                print("STAGE UPLOAD:", upload_status)
-
-            # Keep COPY and manifest insertion atomic.
-            cursor.execute("BEGIN")
-
-            try:
-
-                cursor.execute(
-                    f"""
+            cursor.execute(
+                f"""
                     COPY INTO {table_name}
                     FROM @{STAGE}/{entity}/
                     FILES = ('{filename}')
@@ -198,45 +194,45 @@ def load_parquet_file(entity: str, object_key: str) -> dict:
                     FORCE = FALSE
                     PURGE = FALSE
                     """
+            )
+
+            copy_query_id = cursor.sfqid
+
+            copy_columns = [
+                column[0].lower()
+                for column in cursor.description
+            ]
+
+            copy_results = [
+                dict(zip(copy_columns, row, strict=True))
+                for row in cursor.fetchall()
+            ]
+
+            if len(copy_results) != 1:
+                raise RuntimeError(
+                    "Unexpected COPY result count."
                 )
 
-                copy_query_id = cursor.sfqid
+            result = copy_results[0]
 
-                copy_columns = [
-                    column[0].lower()
-                    for column in cursor.description
-                ]
+            loaded_rows = int(result["rows_loaded"])
 
-                copy_results = [
-                    dict(zip(copy_columns, row))
-                    for row in cursor.fetchall()
-                ]
+            parsed_rows = int(result["rows_parsed"])
 
-                if len(copy_results) != 1:
-                    raise RuntimeError(
-                        "Unexpected COPY result count."
-                    )
+            errors_seen = int(result["errors_seen"])
 
-                result = copy_results[0]
+            if (
+                result["status"] != "LOADED"
+                or loaded_rows != expected_rows
+                or parsed_rows != expected_rows
+                or errors_seen != 0
+            ):
+                raise RuntimeError(
+                    f"COPY validation failed: {result}"
+                )
 
-                loaded_rows = int(result["rows_loaded"])
-
-                parsed_rows = int(result["rows_parsed"])
-
-                errors_seen = int(result["errors_seen"])
-
-                if (
-                    result["status"] != "LOADED"
-                    or loaded_rows != expected_rows
-                    or parsed_rows != expected_rows
-                    or errors_seen != 0
-                ):
-                    raise RuntimeError(
-                        f"COPY validation failed: {result}"
-                    )
-
-                cursor.execute(
-                    f"""
+            cursor.execute(
+                f"""
                     INSERT INTO {MANIFEST} (
                         SOURCE_OBJECT_KEY,
                         SOURCE_SHA256,
@@ -252,23 +248,23 @@ def load_parquet_file(entity: str, object_key: str) -> dict:
                         %s, %s, %s, %s
                     )
                     """,
-                    (
-                        object_key,
-                        checksum,
-                        entity,
-                        table_name,
-                        stage_path,
-                        expected_rows,
-                        loaded_rows,
-                        copy_query_id,
-                    ),
-                )
+                (
+                    object_key,
+                    checksum,
+                    entity,
+                    table_name,
+                    stage_path,
+                    expected_rows,
+                    loaded_rows,
+                    copy_query_id,
+                ),
+            )
 
-                conn.commit()
+            conn.commit()
 
-            except Exception:
-                conn.rollback()
-                raise
+        except Exception:
+            conn.rollback()
+            raise
 
     print("ENTITY:", entity)
     print("EXPECTED ROWS:", expected_rows)

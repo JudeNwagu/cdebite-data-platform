@@ -1,8 +1,7 @@
 """Recover interrupted PostgreSQL incremental batches."""
 
 import hashlib
-
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from botocore.exceptions import ClientError
 
@@ -14,13 +13,13 @@ from extraction.parquet_utils import (
     build_postgres_arrow_table,
     read_parquet_bytes,
 )
-from extraction.schemas import (
-    POSTGRES_SCHEMAS,
-    POSTGRES_BUSINESS_KEYS,
-)
 from extraction.s3_utils import (
     download_object_bytes,
     get_object_metadata,
+)
+from extraction.schemas import (
+    POSTGRES_BUSINESS_KEYS,
+    POSTGRES_SCHEMAS,
 )
 
 
@@ -159,7 +158,7 @@ def recover_pending_batch(
         "last_batch_id": batch_id,
         "last_batch_row_count": table.num_rows,
         "checkpoint_updated_at": datetime.now(
-            timezone.utc
+            UTC
         ).isoformat(),
     })
 

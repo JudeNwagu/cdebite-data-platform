@@ -1,8 +1,7 @@
 """Automated tests for PostgreSQL record-level change detection."""
 
 import unittest
-
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from extraction.change_detection import (
     detect_changes,
@@ -24,7 +23,7 @@ def make_courier(
         "vehicle_type": "bicycle",
         "created_at": datetime(
             2026, 10, 1,
-            tzinfo=timezone.utc,
+            tzinfo=UTC,
         ),
     }
 

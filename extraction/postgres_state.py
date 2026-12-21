@@ -10,8 +10,8 @@ from extraction.config import (
 from extraction.parquet_utils import read_parquet_bytes
 from extraction.s3_utils import download_object_bytes
 from extraction.schemas import (
-    POSTGRES_SCHEMAS,
     POSTGRES_BUSINESS_KEYS,
+    POSTGRES_SCHEMAS,
 )
 
 
@@ -128,13 +128,14 @@ def reconstruct_latest_state(entity: str) -> dict:
                     ingested_at
                 )
 
-            elif ingested_at == previous_version:
-
-                if latest_records[identifier] != source_record:
-                    raise RuntimeError(
-                        "Conflicting records with identical "
-                        f"ingestion timestamps: {entity}"
-                    )
+            elif (
+                ingested_at == previous_version
+                and latest_records[identifier] != source_record
+            ):
+                raise RuntimeError(
+                    "Conflicting records with identical "
+                    f"ingestion timestamps: {entity}"
+                )
 
     ordered_records = [
         latest_records[identifier]

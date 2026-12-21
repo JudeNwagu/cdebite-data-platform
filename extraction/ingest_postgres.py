@@ -2,24 +2,23 @@
 
 import argparse
 import logging
-from datetime import date, datetime, timezone
+from datetime import UTC, datetime
 
-from extraction.postgres import extract_table
-from extraction.schemas import (
-    POSTGRES_SCHEMAS,
-    POSTGRES_BUSINESS_KEYS,
-)
 from extraction.parquet_utils import (
     build_postgres_arrow_table,
-    table_to_parquet_bytes,
     read_parquet_bytes,
+    table_to_parquet_bytes,
 )
+from extraction.postgres import extract_table
 from extraction.s3_utils import (
-    upload_parquet_bytes,
     download_object_bytes,
     get_object_metadata,
+    upload_parquet_bytes,
 )
-
+from extraction.schemas import (
+    POSTGRES_BUSINESS_KEYS,
+    POSTGRES_SCHEMAS,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -40,7 +39,7 @@ def ingest_postgres_table(
     if ingested_at.utcoffset() is None:
         raise ValueError("Ingestion timestamp must be timezone-aware.")
 
-    ingested_at = ingested_at.astimezone(timezone.utc)
+    ingested_at = ingested_at.astimezone(UTC)
     ingestion_date = ingested_at.date().isoformat()
 
     object_key = (

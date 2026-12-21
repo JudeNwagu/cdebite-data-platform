@@ -2,31 +2,30 @@
 
 import argparse
 import hashlib
+from datetime import UTC, datetime
 
-from datetime import datetime, timezone
-
-from extraction.checkpoints import read_checkpoint
 from extraction.change_detection import detect_changes
-from extraction.postgres_state import reconstruct_latest_state
+from extraction.checkpoints import read_checkpoint
+from extraction.parquet_utils import (
+    build_postgres_arrow_table,
+    read_parquet_bytes,
+    table_to_parquet_bytes,
+)
+from extraction.postgres_incremental import (
+    SNAPSHOT_ENTITIES,
+    WATERMARK_ENTITIES,
+    extract_incremental_records,
+    extract_snapshot_records,
+)
 from extraction.postgres_recovery import (
     get_next_batch_identity,
     recover_pending_batch,
 )
-from extraction.postgres_incremental import (
-    WATERMARK_ENTITIES,
-    SNAPSHOT_ENTITIES,
-    extract_incremental_records,
-    extract_snapshot_records,
-)
-from extraction.parquet_utils import (
-    build_postgres_arrow_table,
-    table_to_parquet_bytes,
-    read_parquet_bytes,
-)
+from extraction.postgres_state import reconstruct_latest_state
 from extraction.s3_utils import (
-    upload_parquet_bytes,
     download_object_bytes,
     get_object_metadata,
+    upload_parquet_bytes,
 )
 from extraction.schemas import POSTGRES_SCHEMAS
 
@@ -196,7 +195,7 @@ def ingest_incremental_entity(
         checkpoint,
     )
 
-    ingested_at = datetime.now(timezone.utc)
+    ingested_at = datetime.now(UTC)
 
     arrow_table = build_postgres_arrow_table(
         records=changed_records,

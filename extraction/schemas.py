@@ -2,7 +2,6 @@
 
 import pyarrow as pa
 
-
 # Shared source data types
 UUID_TYPE = pa.string()
 TIMESTAMP_TYPE = pa.timestamp("us", tz="UTC")

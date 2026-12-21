@@ -10,7 +10,6 @@ from extraction.config import (
     SOURCE_DATA_PREFIX,
 )
 
-
 S3_SOURCE_ENTITIES = (
     "app_events",
     "driver_gps_pings",

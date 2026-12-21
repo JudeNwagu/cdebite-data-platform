@@ -1,0 +1,54 @@
+
+name: CDEBite CI
+
+on:
+  pull_request:
+    branches:
+      - main
+
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality-checks:
+    name: Python quality checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        with:
+          version: "0.12.18"
+
+      - name: Install Python
+        run: uv python install 3.13
+
+      - name: Verify dependency lock
+        run: uv lock --check
+
+      - name: Install project dependencies
+        run: uv sync --locked --dev --no-install-project --python 3.13
+
+      - name: Run Ruff linting
+        run: uv run --locked ruff check extraction dags tests dbt_project
+
+      - name: Validate Python syntax
+        run: uv run --locked python -m compileall -q extraction dags tests dbt_project
+
+      - name: Run unit tests
+        run: uv run --locked python -m unittest discover -s tests -v
+
+      - name: Verify dependency compatibility
+        run: uv pip check

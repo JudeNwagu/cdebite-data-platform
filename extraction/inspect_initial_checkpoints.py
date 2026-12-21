@@ -6,7 +6,6 @@ from extraction.parquet_utils import read_parquet_bytes
 from extraction.s3_utils import download_object_bytes
 from extraction.schemas import POSTGRES_BUSINESS_KEYS
 
-
 WATERMARK_COLUMNS = {
     "restaurants": "updated_at",
     "users": "updated_at",

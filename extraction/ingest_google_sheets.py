@@ -4,29 +4,27 @@ import argparse
 import hashlib
 import json
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pyarrow as pa
-
 from botocore.exceptions import ClientError
 
 from extraction.config import RAW_DATA_BUCKET
 from extraction.google_sheets import extract_google_sheet
-from extraction.schemas import (
-    GOOGLE_SHEETS_SCHEMAS,
-    GOOGLE_SHEETS_BUSINESS_KEYS,
-    INGESTION_METADATA_FIELDS,
-)
 from extraction.parquet_utils import (
-    table_to_parquet_bytes,
     read_parquet_bytes,
+    table_to_parquet_bytes,
 )
 from extraction.s3_utils import (
-    upload_parquet_bytes,
     download_object_bytes,
     get_object_metadata,
+    upload_parquet_bytes,
 )
-
+from extraction.schemas import (
+    GOOGLE_SHEETS_BUSINESS_KEYS,
+    GOOGLE_SHEETS_SCHEMAS,
+    INGESTION_METADATA_FIELDS,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -65,12 +63,13 @@ def build_sheet_table(snapshot: dict) -> pa.Table:
                         f"Expected integer in {field.name}"
                     )
 
-            elif pa.types.is_floating(field.type):
-
-                if type(value) not in (int, float):
-                    raise TypeError(
-                        f"Expected numeric value in {field.name}"
-                    )
+            elif (
+                pa.types.is_floating(field.type)
+                and type(value) not in (int, float)
+            ):
+                raise TypeError(
+                    f"Expected numeric value in {field.name}"
+                )
 
             prepared[field.name] = value
 
@@ -215,7 +214,7 @@ def ingest_google_sheet(entity: str) -> dict:
             entity=entity,
             source_uri=source_uri,
             batch_id=batch_id,
-            ingested_at=datetime.now(timezone.utc),
+            ingested_at=datetime.now(UTC),
         )
 
         parquet_data = table_to_parquet_bytes(raw_table)

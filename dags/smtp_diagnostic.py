@@ -4,7 +4,6 @@ import pendulum
 from airflow.providers.smtp.operators.smtp import EmailOperator
 from airflow.sdk import DAG
 
-
 with DAG(
     dag_id="cdebite_smtp_diagnostic",
     description="Verify CDEBite SMTP notification delivery",

@@ -2,7 +2,7 @@
 name: cdebite
 
 x-airflow-common: &airflow-common
-  image: cdebite-airflow:0.2.0
+  image: "${CDEBITE_AIRFLOW_IMAGE:-cdebite-airflow:0.2.0}"
   environment: &airflow-common-env
     PYTHONPATH: /opt/cdebite/dags
     AIRFLOW__CORE__EXECUTOR: LocalExecutor
@@ -46,7 +46,7 @@ services:
     restart: unless-stopped
 
   airflow-permissions:
-    image: cdebite-airflow:0.2.0
+    image: "${CDEBITE_AIRFLOW_IMAGE:-cdebite-airflow:0.2.0}"
     user: "0:0"
     entrypoint: ["/bin/bash", "-c"]
     command:

@@ -15,6 +15,13 @@ locals {
       schema     = "STAGING"
       public_key = "snowflake_transform_public_key.pub"
     }
+
+    ANALYST = {
+      name       = "CDEBITE_BI_SVC"
+      comment    = "Read-only Power BI reporting service"
+      schema     = "MARTS"
+      public_key = "snowflake_bi_public_key.pub"
+    }
   }
 }
 
@@ -32,8 +39,13 @@ resource "snowflake_service_user" "pipeline" {
 
   default_namespace = "${snowflake_database.cdebite.name}.${each.value.schema}"
 
+  # Normalize Windows CRLF line endings to LF.
   rsa_public_key = trimspace(
-    file("${path.module}/public_keys/${each.value.public_key}")
+    replace(
+      file("${path.module}/public_keys/${each.value.public_key}"),
+      "\r\n",
+      "\n"
+    )
   )
 }
 

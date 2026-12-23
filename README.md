@@ -304,6 +304,7 @@ Further opportunities include monitoring and data freshness checks, optional BI 
 | [Registry deployment](docs/registry_deployment.md) | Image verification and runtime deployment |
 | [Business analysis SQL](docs/business_analysis.sql) | Analytical queries |
 | [Business insights](docs/business_insights.md) | Findings, assumptions and recommendations |
+| [Management presentation](docs/CDEBite_Management_Presentation.pptx) | Project overview, verified implementation evidence, business insights and management recommendations |
 
 ## Conclusion
 

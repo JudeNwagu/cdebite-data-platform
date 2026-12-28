@@ -1,0 +1,153 @@
+
+{
+  "name": "CDEBite Management Analytics V2",
+  "dataColors": [
+    "#168F86",
+    "#103D3A",
+    "#E9A23B",
+    "#C83E4D",
+    "#64748B",
+    "#4F86C6"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#103D3A",
+  "foregroundNeutralSecondary": "#475569",
+  "tableAccent": "#168F86",
+  "good": "#168F86",
+  "neutral": "#E9A23B",
+  "bad": "#C83E4D",
+  "textClasses": {
+    "callout": {
+      "fontSize": 32,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#103D3A"
+    },
+    "title": {
+      "fontSize": 14,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#103D3A"
+    },
+    "largeTitle": {
+      "fontSize": 16,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#103D3A"
+    },
+    "header": {
+      "fontSize": 14,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#103D3A"
+    },
+    "label": {
+      "fontSize": 12,
+      "fontFace": "Segoe UI",
+      "color": "#475569"
+    },
+    "largeLightLabel": {
+      "fontSize": 13,
+      "fontFace": "Segoe UI",
+      "color": "#475569"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#DCE4E8"
+              }
+            },
+            "width": 1,
+            "radius": 8
+          }
+        ],
+        "title": [
+          {
+            "fontSize": 14,
+            "fontFamily": "Segoe UI Semibold",
+            "bold": true,
+            "fontColor": {
+              "solid": {
+                "color": "#103D3A"
+              }
+            }
+          }
+        ],
+        "padding": [
+          {
+            "left": 10,
+            "right": 10,
+            "top": 10,
+            "bottom": 10
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#EDF2F5"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "outspace": [
+          {
+            "color": {
+              "solid": {
+                "color": "#E2E8F0"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "cardVisual": {
+      "*": {
+        "label": [
+          {
+            "$id": "default",
+            "position": "aboveValue",
+            "fontSize": 13,
+            "fontColor": {
+              "solid": {
+                "color": "#475569"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "textbox": {
+      "*": {
+        "border": [
+          {
+            "show": false
+          }
+        ],
+        "background": [
+          {
+            "show": false
+          }
+        ]
+      }
+    }
+  }
+}

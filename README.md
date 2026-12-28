@@ -43,7 +43,7 @@ The figures throughout this README describe the verified project dataset and imp
 | Packaging and delivery | Docker, Docker Compose, Docker Hub, GitHub Actions |
 | Infrastructure | Terraform, AWS S3 remote state |
 | Quality | uv, Ruff, unittest, dbt tests |
-| Reporting | Snowflake Snowsight SQL |
+| Reporting | Snowflake Snowsight SQL, Microsoft Power BI Desktop |
 
 Dependencies are declared in `pyproject.toml` and resolved through `uv.lock`.
 
@@ -279,6 +279,27 @@ Porto had the highest average delivery time; Braga had the highest cancellation 
 
 See [business insights](docs/business_insights.md) and [reproducible analytical SQL](docs/business_analysis.sql).
 
+### Power BI Management Reporting
+
+The platform includes a three-page Power BI Desktop report connected to the curated Snowflake business marts using Import mode and RSA key-pair authentication.
+
+#### Executive and Financial Performance
+
+![Executive and Financial Performance](docs/powerbi/executive_finance.png)
+
+#### Operational Performance
+
+![Operational Performance](docs/powerbi/operations.png)
+
+#### Marketing and Campaign Performance
+
+![Marketing and Campaign Performance](docs/powerbi/marketing.png)
+
+The report supports management analysis through KPI cards, comparative charts, trend analysis and report-specific slicers.
+
+See the [Power BI integration documentation](docs/powerbi_integration.md) for connection configuration, security, reporting architecture, verification status and limitations.
+
+
 ## 14. Design decisions and future enhancements
 
 | Design decision | Rationale and next steps |
@@ -291,7 +312,9 @@ See [business insights](docs/business_insights.md) and [reproducible analytical 
 | Timestamp handling | UTC is used where applicable; the authoritative business reporting timezone requires confirmation. |
 | Runtime credential injection | Secrets remain outside application images. Production-grade secret management and task-level credential isolation are future enhancements. |
 
-Further opportunities include monitoring and data freshness checks, optional BI dashboards, and business validation of financial estimates and promotional eligibility flags. Snowflake Snowsight SQL is the implemented reporting interface.
+Further opportunities include monitoring, data freshness checks, Power BI Service publication, scheduled BI refresh and business validation of financial estimates and promotional eligibility flags.
+
+The implemented reporting interfaces are Snowflake Snowsight SQL and Microsoft Power BI Desktop. Power BI connects to the curated Snowflake business marts using a dedicated read-only service identity and RSA key-pair authentication.
 
 ## 15. Supporting documentation
 

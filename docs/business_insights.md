@@ -200,7 +200,7 @@ Source: MART_MARKETING_CAMPAIGN_PERFORMANCE
 | SAVE20 | Lisbon | 855 | 677 | 79.18% | 5,245.81 |
 | LUNCH10 | Coimbra | 849 | 671 | 79.03% | 5,235.48 |
 | WELCOME15 | ALL | 806 | 650 | 80.65% | 4,957.22 |
-| Total | | 4,283 | 3,403 | | 26,282.46 |
+| Total | | 4,283 | 3,403 | | 26,292.46 |
 
 Promoted orders represent approximately 27.63% of all orders.
 

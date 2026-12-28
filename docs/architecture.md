@@ -434,7 +434,7 @@ Full historical dimension tracking is not implemented.
 
 ### Reporting
 
-Snowflake SQL is the implemented reporting interface.
+Snowflake SQL and Microsoft Power BI Desktop are the implemented reporting interfaces. Power BI consumes three curated Snowflake business marts through a dedicated read-only analyst service identity using RSA key-pair authentication and Import mode. The report provides executive, operational and marketing analytics.
 
 Financial estimates and promotional eligibility findings
 require business validation before being treated as
